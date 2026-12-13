@@ -3,13 +3,17 @@
   <p>Highlight text in any app, press one shortcut, and hear it read in a natural voice that runs entirely on your computer.</p>
 </div>
 
-![Out loud reading a highlighted paragraph, with the floating player showing the line being spoken](assets/readme/hero.png)
+![Out loud settings window with the voice picker open, showing Studio voices such as Heart, Bella and Fenrir](assets/readme/main.png)
 
 ## How it works
 
 1. **Highlight text.** Select a paragraph in a browser, a PDF, your editor, Word or anywhere else.
 2. **Press the shortcut.** **Cmd+Shift+Space** on a Mac, **Ctrl+Shift+Space** on Windows. Press it again to stop.
 3. **Listen.** The first word plays in about a tenth of a second, and the floating player shows each line as it is read, with **Pause** and **Stop**.
+
+<img src="assets/readme/overlay.png" alt="Floating player reading a line, with the current word bright and the rest of the line dimmed, a progress bar and pause and stop buttons" width="100%">
+
+*The floating player while it reads; the bright word is the one being spoken.*
 
 ## What you get
 
@@ -18,7 +22,7 @@
 | **Starts straight away** | Speech is rendered a few words at a time and streamed, so the first word plays before the rest of the passage exists. Measured times are in [Speed](#speed) below. |
 | **25 local voices** | 15 **Studio** voices (Kokoro-82M, American and British, female and male) and 10 **Swift** voices (Supertonic 3) that start soonest. Preview any of them in **Voices**. |
 | **Reads it the way a person would** | `v1 = 1.53 m/s` is read "v one equals one point five three metres per second". Units, equations, money, dates, times, years, phone numbers and links are rewritten before speaking. |
-| **Never touches your clipboard** | Text is read through the accessibility API. Apps that do not expose it (Word, Electron apps on first use) get a copy that puts your clipboard back exactly as it was. |
+| **Leaves your clipboard as it was** | Text is read through the accessibility API. Apps that do not expose it to the API (Safari, Word, VS Code) get a quick copy, and your clipboard is put back exactly as it was. |
 | **Floating player and themes** | The player never takes focus from your app. Pick **Aurora**, **Ember**, **Lagoon** or **Paper** in **Look**, and set the rate from 0.5× to 2× in **Listening**. |
 | **No network** | No account, no analytics, no updates check. Once installed it makes no network requests at all. |
 
@@ -28,10 +32,10 @@ Download the installer from the [latest release](../../releases/latest). The app
 
 | Platform | Steps |
 |---|---|
-| **Mac** (macOS 13 or newer, Apple silicon) | Open `Out loud.dmg`, drag **Out loud** to Applications, then choose **Open Anyway** in **System Settings > Privacy & Security**. On first read, allow **Out loud** in **Privacy & Security > Accessibility** so it can see your selection. |
+| **Mac** (macOS 13 or newer, Apple silicon) | Open `Out loud_0.1.0_aarch64.dmg`, drag **Out loud** to Applications, then choose **Open Anyway** in **System Settings > Privacy & Security**. On first read, allow **Out loud** in **Privacy & Security > Accessibility** so it can see your selection. |
 | **Windows** (64-bit) | Run `Out loud_0.1.0_x64-setup.exe` and choose **More info** then **Run anyway** if SmartScreen prompts. No extra permission is needed. |
 
-The installers are large (about 480 MB) because both voice models ship inside them; nothing is downloaded later.
+The installers are large (about 450 MB) because both voice models ship inside them; nothing is downloaded later.
 
 Build from source (Rust stable, Node 22 or newer):
 
@@ -88,7 +92,7 @@ Swift voices start under 150 ms at the 95th percentile once the text is in hand.
   | Lewis | 207 ms | 261 ms | 254 ms |
 
 - **Measure**: `cargo run --release -p outloud-engine --bin bench -- latency models 100` prints p50 and p95 per voice. Set `OUTLOUD_OUTPUT_DEVICE=BlackHole` to measure against a silent virtual device.
-- **Quality**: QUALITY_LINE
+- **Quality**: every voice scores 3.7 to 4.2 on DNSMOS P.808 (a predicted 1 to 5 listener rating) over 20 sentences; see [bench/results/quality.md](bench/results/quality.md). The other proofs are in the same folder: [no network](bench/results/no-network.md), [frames and idle CPU](bench/results/ui-performance.md), [capture by app](bench/results/capture-macos.md).
 </details>
 
 ## Privacy

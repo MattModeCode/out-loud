@@ -143,7 +143,7 @@
           {/each}
         </div>
         <p class="sub">
-          {voice?.name} is reading{#if lastMs !== null}<span class="dot">·</span>first word in
+          {speaking ? `${voice?.name} is reading` : `Reads with ${voice?.name}`}{#if lastMs !== null}<span class="dot">·</span>first word in
             <strong>{Math.round(lastMs)} ms</strong>{/if}
         </p>
 
