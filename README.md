@@ -3,7 +3,7 @@
   <p>Highlight text in any app, press one shortcut, and hear it read in a natural voice that runs entirely on your computer.</p>
 </div>
 
-![Out loud settings window with the voice picker open, showing Studio voices such as Heart, Bella and Fenrir](assets/readme/main.png)
+![Out loud main window: a northern lights banner with the shortcut keys, a Reader panel holding a sample passage above a waveform and a Read aloud button, and a Voices list with Heart selected](assets/readme/main.png)
 
 ## How it works
 
@@ -11,19 +11,19 @@
 2. **Press the shortcut.** **Cmd+Shift+Space** on a Mac, **Ctrl+Shift+Space** on Windows. Press it again to stop.
 3. **Listen.** The first word plays in about a tenth of a second, and the floating player shows each line as it is read, with **Pause** and **Stop**.
 
-<img src="assets/readme/overlay.png" alt="Floating player reading a line, with the current word bright and the rest of the line dimmed, a progress bar and pause and stop buttons" width="100%">
+<img src="assets/readme/reading.gif" alt="Floating player reading the sample passage, with the word being spoken highlighted as it moves along the line, a progress bar, and pause and stop buttons" width="100%">
 
-*The floating player while it reads; the bright word is the one being spoken.*
+*The floating player during a real read, recorded from the installed app.*
 
 ## What you get
 
 | Feature | Details |
 |---|---|
 | **Starts straight away** | Speech is rendered a few words at a time and streamed, so the first word plays before the rest of the passage exists. Measured times are in [Speed](#speed) below. |
-| **25 local voices** | 15 **Studio** voices (Kokoro-82M, American and British, female and male) and 10 **Swift** voices (Supertonic 3) that start soonest. Preview any of them in **Voices**. |
+| **25 local voices** | 15 **Studio** voices (Kokoro-82M, American and British, female and male) and 10 **Swift** voices (Supertonic 3) that start soonest. Search and preview them in **Voices**. |
 | **Reads it the way a person would** | `v1 = 1.53 m/s` is read "v one equals one point five three metres per second". Units, equations, money, dates, times, years, phone numbers and links are rewritten before speaking. |
 | **Leaves your clipboard as it was** | Text is read through the accessibility API. Apps that do not expose it to the API (Safari, Word, VS Code) get a quick copy, and your clipboard is put back exactly as it was. |
-| **Floating player and themes** | The player never takes focus from your app. Pick **Aurora**, **Ember**, **Lagoon** or **Paper** in **Look**, and set the rate from 0.5× to 2× in **Listening**. |
+| **Floating player and themes** | The player never takes focus from your app. Pick **Aurora**, **Ember**, **Lagoon** or **Paper** in **Settings > Appearance**, and set the rate from 0.5× to 2× in **Settings > Listening**. |
 | **No network** | No account, no analytics, no updates check. Once installed it makes no network requests at all. |
 
 ## Install
@@ -47,7 +47,7 @@ npm run tauri build   # writes the app and installer under target/release/bundle
 
 ## Speed
 
-Time from the selected text reaching the reader to the first sound reaching the output device, 100 reads per voice on an M5 Pro MacBook Pro, from `bench latency`. Reading the selection adds 1–45 ms before that in most apps, and up to about 65 ms where the clipboard fallback is used ([capture results](bench/results/capture-macos.md)). The app shows your own end-to-end times, shortcut press included, in **Speed & privacy**.
+Time from the selected text reaching the reader to the first sound reaching the output device, 100 reads per voice on an M5 Pro MacBook Pro, from `bench latency`. Reading the selection adds 1–45 ms before that in most apps, and up to about 65 ms where the clipboard fallback is used ([capture results](bench/results/capture-macos.md)). The app shows your own end-to-end times, shortcut press included, in **Settings > Speed & privacy**.
 
 | Voices | First word, median | First word, 95th percentile | Under 150 ms |
 |---|---|---|---|
@@ -97,7 +97,7 @@ Swift voices start under 150 ms at the 95th percentile once the text is in hand.
 
 ## Privacy
 
-Out loud keeps two files in your user data folder (`~/Library/Application Support/ca.mashu.outloud` on a Mac, `%APPDATA%\ca.mashu.outloud` on Windows): your settings and the last 2,000 timings shown in **Speed & privacy**. Selected text is read, spoken and forgotten. It is never written to disk and never leaves the computer.
+Out loud keeps two files in your user data folder (`~/Library/Application Support/ca.mashu.outloud` on a Mac, `%APPDATA%\ca.mashu.outloud` on Windows): your settings and the last 2,000 timings shown in **Settings > Speed & privacy**. Selected text is read, spoken and forgotten. It is never written to disk and never leaves the computer.
 
 ## Licence
 
