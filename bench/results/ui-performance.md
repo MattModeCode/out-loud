@@ -11,6 +11,7 @@ data: [overlay-frames.jsonl](overlay-frames.jsonl).
 | Read | Frames | p50 | p95 | p99 | Max |
 |---|---|---|---|---|---|
 | Sample paragraph, network denied | 443 | 17 ms | 18 ms | 18 ms | 18 ms |
+| Redesigned player, sample passage | 327 | 17 ms | 18 ms | 18 ms | 18 ms |
 | Short reads (4 runs) | 94–98 | 17 ms | 17–18 ms | 18 ms | 18 ms |
 
 WebKit rounds `performance.now()` to whole milliseconds, so a perfect 60 Hz
@@ -26,7 +27,8 @@ CPU time used by the app and its WebKit helper processes over 60 seconds, from
 | State | CPU time in 60 s | Share of one core |
 |---|---|---|
 | Menu bar only (the normal idle state) | 0.01 s | 0.02% |
-| Settings window open (animated orb) | 7.3 s | 12% |
+| Main window open, nothing playing | 0.09 s | 0.15% |
 
-The settings window animates while it is open; closing it (it hides to the
-menu bar) stops all drawing.
+The menu bar row was measured on the first design, the window row on the
+current one (the first design's animated orb cost 12% with the window open;
+the current window only animates while it reads).
