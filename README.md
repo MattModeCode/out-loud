@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.svg" alt="Out loud" width="72" height="72"><h1>Out loud</h1>
+  <img src="assets/logo.svg" alt="Out loud" width="96" height="96"><h1>Out loud</h1>
   <p>Highlight text in any app, press one shortcut, and hear it read in a natural voice that runs entirely on your computer.</p>
 </div>
 

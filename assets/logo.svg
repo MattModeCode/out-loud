@@ -1,28 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1b1036"/>
-      <stop offset="1" stop-color="#07202c"/>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#143748"/>
+      <stop offset="1" stop-color="#08131e"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.38" cy="0.42" r="0.6">
-      <stop offset="0" stop-color="#7c5cff" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#c3a6ff"/>
-      <stop offset="0.5" stop-color="#6ee7f9"/>
-      <stop offset="1" stop-color="#7cf5b8"/>
+    <linearGradient id="aurora" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#c8ffd8"/>
+      <stop offset=".5" stop-color="#88e5c7"/>
+      <stop offset="1" stop-color="#3bbab8"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#50d6cf"/>
+      <stop offset="1" stop-color="#d0ffbd"/>
     </linearGradient>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="220" fill="url(#bg)"/>
-  <rect x="64" y="64" width="896" height="896" rx="220" fill="url(#glow)"/>
-  <rect x="66" y="66" width="892" height="892" rx="218" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="4"/>
-  <g fill="none" stroke="url(#ink)" stroke-linecap="round">
-    <!-- text cursor -->
-    <path d="M300 330 h120 M300 694 h120 M360 330 v364" stroke-width="44"/>
-    <!-- sound -->
-    <path d="M520 420 a130 130 0 0 1 0 184" stroke-width="44"/>
-    <path d="M600 344 a230 230 0 0 1 0 336" stroke-width="44" stroke-opacity="0.85"/>
-    <path d="M680 268 a330 330 0 0 1 0 488" stroke-width="44" stroke-opacity="0.6"/>
+  <rect x="44" y="44" width="936" height="936" rx="218" fill="url(#night)" stroke="#28505b" stroke-width="8"/>
+  <g transform="translate(192 192) scale(10)">
+    <path fill="url(#aurora)" d="M32 3C14 3 0 14 0 30c0 9 4 16 12 21 0 3-1 6-3 9-1 2 0 3 2 3 7-1 13-4 17-6h4c18 0 32-11 32-27S50 3 32 3Z"/>
+    <path fill="url(#light)" d="M0 30C0 14 14 3 32 3c11 0 20 4 26 11C41 14 38 37 2 40a27 27 0 0 1-2-10Z"/>
+    <path fill="#0a2130" d="M9 28a3 3 0 0 1 6 0v4a3 3 0 0 1-6 0ZM19 21a3 3 0 0 1 6 0v18a3 3 0 0 1-6 0ZM29 15a3 3 0 0 1 6 0v30a3 3 0 0 1-6 0ZM39 23a3 3 0 0 1 6 0v14a3 3 0 0 1-6 0ZM49 27a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0Z"/>
   </g>
 </svg>

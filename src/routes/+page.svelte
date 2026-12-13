@@ -150,9 +150,7 @@
 <div class="shell" class:mac={ui?.platform === "macos"}>
   <header data-tauri-drag-region>
     <div class="brand" data-tauri-drag-region>
-      <svg width="30" height="30" viewBox="210 180 640 664" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="55">
-        <path d="M300 330h120M300 694h120M360 330v364M520 420a130 130 0 0 1 0 184M600 344a230 230 0 0 1 0 336M680 268a330 330 0 0 1 0 488"/>
-      </svg>
+      <span class="mark" aria-hidden="true"></span>
       Out loud
     </div>
     {#if ui}
@@ -250,7 +248,13 @@
   header { display: flex; min-height: clamp(58px, 8.8vh, 78px); align-items: center; gap: 6px; margin-right: -7px; }
   .mac header { padding-left: max(0px, 84px - var(--gutter)); }
   .brand { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 620; letter-spacing: -.05em; margin-right: auto; }
-  .brand svg { color: var(--accent); pointer-events: none; }
+  .mark {
+    width: 30px;
+    height: 30px;
+    background: var(--accent);
+    mask: url("../../assets/tray.svg") center / contain no-repeat;
+    pointer-events: none;
+  }
   .status { display: flex; align-items: center; gap: 8px; color: var(--muted); padding-right: 19px; margin-right: 6px; border-right: 1px solid var(--border); font-size: 13px; }
   .status i { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; }
   .blocked i { background: #e7a555; }
