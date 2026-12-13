@@ -104,6 +104,16 @@ impl Reader {
         self.rendering.load(Ordering::SeqCst)
     }
 
+    /// Stops and waits (bounded) for any model run in flight to finish, so the
+    /// process can exit without tearing ONNX Runtime down under a running session.
+    pub fn shutdown(&self, timeout: Duration) {
+        self.stop();
+        let deadline = Instant::now() + timeout;
+        while self.is_rendering() && Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+    }
+
     pub fn is_speaking(&self) -> bool {
         self.current.lock().unwrap().is_some()
     }

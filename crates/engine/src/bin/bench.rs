@@ -55,6 +55,7 @@ fn latency(models: &str, runs: usize, prefix: String) {
         rows.push(row);
     }
     println!("{}", serde_json::to_string_pretty(&rows).unwrap());
+    reader.shutdown(Duration::from_secs(5));
 }
 
 fn render(models: &str, sentences: &str, out: &str) {

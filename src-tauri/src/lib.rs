@@ -350,6 +350,9 @@ fn build_overlay(app: &tauri::App) -> tauri::Result<()> {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
+/// A chunk render cannot be interrupted; quitting waits this long for it.
+const EXIT_RENDER_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
+
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show_main(app)))
@@ -402,10 +405,10 @@ pub fn run() {
         ])
         .build(tauri::generate_context!())
         .expect("error while building Out loud");
-    app.run(|_, event| {
+    app.run(|app, event| match event {
         // a menu bar app keeps running with no windows open
-        if let RunEvent::ExitRequested { code: None, api, .. } = event {
-            api.prevent_exit();
-        }
+        RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
+        RunEvent::Exit => app.state::<AppState>().reader.shutdown(EXIT_RENDER_WAIT),
+        _ => {}
     });
 }
