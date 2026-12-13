@@ -26,6 +26,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          # the sys crates unpack their native libraries here, outside the folders
+          # rust-cache keeps; without them a cache hit skips the build script and
+          # the link fails
+          prefix-key: v1-rust
+          cache-directories: |
+            target/piper-phonemize-prebuilt
+            target/sherpa-onnx-prebuilt
 
       - name: Cache voice models
         uses: actions/cache@v4
