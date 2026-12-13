@@ -37,7 +37,7 @@ const fn s(id: &'static str, name: &'static str, sid: i32, gender: &'static str,
 /// Speaker ids follow the `id2speaker` metadata of kokoro-multi-lang-v1_0 and
 /// the voice order of Supertonic 3's voice.bin.
 pub const VOICES: &[Voice] = &[
-    k("kokoro:af_heart", "Heart", 3, "American", "Female", "Warm and expressive. The default."),
+    k("kokoro:af_heart", "Heart", 3, "American", "Female", "Warm and expressive."),
     k("kokoro:af_bella", "Bella", 2, "American", "Female", "Bright, lively narrator."),
     k("kokoro:af_nicole", "Nicole", 6, "American", "Female", "Soft, close-mic whisper."),
     k("kokoro:af_sarah", "Sarah", 9, "American", "Female", "Clear and even."),
@@ -55,7 +55,7 @@ pub const VOICES: &[Voice] = &[
     s("supertonic:f1", "Swift F1", 0, "Female", "Fastest engine. Light and clear."),
     s("supertonic:f2", "Swift F2", 1, "Female", "Fastest engine. Warm."),
     s("supertonic:f3", "Swift F3", 2, "Female", "Fastest engine. Bright."),
-    s("supertonic:f4", "Swift F4", 3, "Female", "Fastest engine. Soft."),
+    s("supertonic:f4", "Swift F4", 3, "Female", "Soft and quick. The default, first word in about 115 ms."),
     s("supertonic:f5", "Swift F5", 4, "Female", "Fastest engine. Firm."),
     s("supertonic:m1", "Swift M1", 5, "Male", "Fastest engine. Even."),
     s("supertonic:m2", "Swift M2", 6, "Male", "Fastest engine. Deep."),
@@ -64,7 +64,7 @@ pub const VOICES: &[Voice] = &[
     s("supertonic:m5", "Swift M5", 9, "Male", "Fastest engine. Mellow."),
 ];
 
-pub const DEFAULT_VOICE: &str = "kokoro:af_heart";
+pub const DEFAULT_VOICE: &str = "supertonic:f4";
 
 pub fn find(id: &str) -> Option<&'static Voice> {
     VOICES.iter().find(|v| v.id == id)
