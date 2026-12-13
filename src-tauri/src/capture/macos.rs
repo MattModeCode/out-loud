@@ -36,6 +36,12 @@ unsafe extern "C" {
     static kAXTrustedCheckOptionPrompt: CFStringRef;
 }
 
+fn trace(msg: &str) {
+    if cfg!(debug_assertions) {
+        eprintln!("[capture] {msg}");
+    }
+}
+
 pub fn is_trusted() -> bool {
     unsafe { AXIsProcessTrusted() }
 }
@@ -77,14 +83,23 @@ fn as_string(v: &Owned) -> Option<String> {
 pub fn selected_text_ax() -> Option<String> {
     let system = Owned(unsafe { AXUIElementCreateSystemWide() });
     unsafe { AXUIElementSetMessagingTimeout(system.0, AX_TIMEOUT_SECS) };
-    let app = attr(system.0, "AXFocusedApplication")?;
+    let Some(app) = attr(system.0, "AXFocusedApplication") else {
+        trace("ax: no focused application");
+        return None;
+    };
     // Chromium and Electron build their accessibility tree only when asked.
     for flag in ["AXManualAccessibility", "AXEnhancedUserInterface"] {
         let key = CFString::new(flag);
         unsafe { AXUIElementSetAttributeValue(app.0, key.as_concrete_TypeRef(), CFBoolean::true_value().as_CFTypeRef()) };
     }
-    let focused = attr(app.0, "AXFocusedUIElement")?;
-    let text = attr(focused.0, "AXSelectedText").and_then(|v| as_string(&v))?;
+    let Some(focused) = attr(app.0, "AXFocusedUIElement") else {
+        trace("ax: no focused element");
+        return None;
+    };
+    let Some(text) = attr(focused.0, "AXSelectedText").and_then(|v| as_string(&v)) else {
+        trace("ax: focused element has no selected text");
+        return None;
+    };
     let text = text.trim().to_string();
     (!text.is_empty()).then_some(text)
 }
@@ -148,6 +163,7 @@ pub fn selected_text_clipboard() -> Option<String> {
     while pb.changeCount() == before {
         if Instant::now() > deadline {
             // nothing was copied, so the clipboard was never touched
+            trace("clipboard: app did not copy anything");
             return None;
         }
         std::thread::sleep(Duration::from_millis(4));

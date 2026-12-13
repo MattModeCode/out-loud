@@ -140,6 +140,8 @@ struct Worker {
 impl Worker {
     fn run(mut self, rx: mpsc::Receiver<Command>) {
         let default = voices::find(voices::DEFAULT_VOICE).expect("default voice");
+        // compiles the spoken-form regexes now rather than on the first hotkey press
+        crate::chunk::chunks("v1 = 1.53 m/s at 3:45 pm on 2026-12-13, $5.20.");
         if let Err(e) = self.synth.warm(default.model) {
             (self.r.emit)(Event::Error { message: e });
         }

@@ -2682,6 +2682,7 @@ version = "0.1.0"
 dependencies = [
  "hound",
  "piper-phonemize",
+ "regex",
  "rodio",
  "serde",
  "serde_json",

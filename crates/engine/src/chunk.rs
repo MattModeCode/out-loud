@@ -152,7 +152,7 @@ fn split_long(sentence: &str) -> Vec<String> {
 
 /// Normalizes `raw` and returns the chunks to synthesize, in order.
 pub fn chunks(raw: &str) -> Vec<String> {
-    let text = normalize(raw);
+    let text = crate::spoken::spoken(&normalize(raw));
     let mut sents = sentences(&text).into_iter();
     let Some(first) = sents.next() else { return Vec::new() };
     let words: Vec<&str> = first.split_whitespace().collect();
@@ -210,8 +210,8 @@ mod tests {
 
     #[test]
     fn abbreviations_do_not_end_sentences() {
-        let c = chunks("Hi. Dr. Smith met Mr. Jones at 5 p.m. today. Then they left.");
-        assert_eq!(c, vec!["Hi.", "Dr. Smith met Mr. Jones at 5 p.m. today.", "Then they left."]);
+        let c = chunks("Hi. Dr. Smith met Mr. Jones at noon today. Then they left.");
+        assert_eq!(c, vec!["Hi.", "Doctor Smith met Mister Jones at noon today.", "Then they left."]);
     }
 
     #[test]
@@ -230,7 +230,8 @@ mod tests {
         let text = "The quick brown fox, which was very quick, jumped over the lazy dog. \
                     It did so twice! Was it tired? Nobody knows… The end";
         let joined = chunks(text).join(" ");
-        assert_eq!(joined.split_whitespace().collect::<Vec<_>>(), normalize(text).split_whitespace().collect::<Vec<_>>());
+        let want = crate::spoken::spoken(&normalize(text));
+        assert_eq!(joined.split_whitespace().collect::<Vec<_>>(), want.split_whitespace().collect::<Vec<_>>());
     }
 
     #[test]

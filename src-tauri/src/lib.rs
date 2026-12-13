@@ -45,6 +45,8 @@ struct UiState {
     trusted: bool,
     platform: &'static str,
     version: &'static str,
+    /// Set by OUTLOUD_BENCH: windows report frame timings for the benchmark.
+    bench: bool,
 }
 
 fn platform() -> &'static str {
@@ -167,6 +169,9 @@ fn on_hotkey(app: &AppHandle, pressed: Instant) {
         let t = Instant::now();
         let selection = capture::selection();
         let capture_ms = t.elapsed().as_secs_f32() * 1000.0;
+        if cfg!(debug_assertions) {
+            eprintln!("[capture] {:?} in {capture_ms:.1} ms", selection.as_ref().map(|(t, m)| (m, t.chars().count())));
+        }
         let st = state(&app);
         match selection {
             Some((text, method)) => {
@@ -201,6 +206,7 @@ fn get_state(app: AppHandle) -> UiState {
         trusted: capture::is_trusted(),
         platform: platform(),
         version: env!("CARGO_PKG_VERSION"),
+        bench: std::env::var_os("OUTLOUD_BENCH").is_some(),
     }
 }
 
