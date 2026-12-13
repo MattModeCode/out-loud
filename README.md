@@ -32,7 +32,7 @@ Download the installer from the [latest release](../../releases/latest). The app
 
 | Platform | Steps |
 |---|---|
-| **Mac** (macOS 13 or newer, Apple silicon) | Open `Out loud_0.1.0_aarch64.dmg`, drag **Out loud** to Applications, then choose **Open Anyway** in **System Settings > Privacy & Security**. On first read, allow **Out loud** in **Privacy & Security > Accessibility** so it can see your selection. |
+| **Mac** (macOS 13 or newer, Apple silicon) | Open `Out loud_0.1.0_aarch64.dmg`, drag **Out loud** to Applications, then choose **Open Anyway** in **System Settings > Privacy & Security**. On first read, allow **Out loud** in **Privacy & Security > Accessibility** so it can see your selection. Each new version asks again, because ad hoc signed builds look like a new app to macOS. |
 | **Windows** (64-bit) | Run `Out loud_0.1.0_x64-setup.exe` and choose **More info** then **Run anyway** if SmartScreen prompts. No extra permission is needed. |
 
 The installers are large (about 450 MB) because both voice models ship inside them; nothing is downloaded later.
