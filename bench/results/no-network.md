@@ -20,3 +20,13 @@ Results:
   (pid started with the app at 17:51:27): 0 sockets.
 - The engine on its own, `bench latency` for Swift F4 under the same profile,
   produced normal timings (p50 111 ms over 5 runs).
+
+## Re-run on the redesigned build
+
+2026-12-13 18:09, release build from merge commit 47a5e39 (the redesigned
+interface), started under the same profile and left in the menu bar:
+
+- The app and all four of its WebKit helper processes held 0 sockets.
+- The unified log recorded no sandbox network denials.
+- The first run above was on the previous interface (its button was labelled
+  **Read this**); the speech engine and capture code are the same in both builds.

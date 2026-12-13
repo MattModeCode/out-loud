@@ -69,7 +69,6 @@
       <button class="extra" aria-label="Remove {filter} filter" onclick={() => filter = "All"}>{filter}<X size={13} /></button>
     {/if}
   </div>
-  {#key filter + query}
     <div class="list">
       {#each shown as v (v.id)}
         <div class="voice" class:selected={v.id === selected}>
@@ -90,11 +89,10 @@
         </div>
       {:else}
         <div class="empty" role="status">No matching voices.
-          <button onclick={() => { query = ""; filter = "All"; }}>Show all voices</button>
+          <button onclick={() => { query = ""; filter = "All"; (searchField ?? searchButton)?.focus(); }}>Show all voices</button>
         </div>
       {/each}
     </div>
-  {/key}
 </section>
 
 <style>

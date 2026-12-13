@@ -74,7 +74,7 @@
       refreshTimings().catch(e => flash(String(e)));
       if (needsAccess) {
         poll = setInterval(async () => {
-          if ((await api.state()).trusted && ui) {
+          if ((await api.state().catch(() => null))?.trusted && ui) {
             clearInterval(poll);
             ui.trusted = true;
             flash("Accessibility access granted");
@@ -121,7 +121,7 @@
   async function preview(id: string) {
     if (previewing === id) {
       previewing = null;
-      return api.stop();
+      return api.stop().catch(e => flash(String(e)));
     }
     previewing = id;
     try { await api.preview(id); }

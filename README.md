@@ -47,7 +47,7 @@ npm run tauri build   # writes the app and installer under target/release/bundle
 
 ## Speed
 
-Time from the selected text reaching the reader to the first sound reaching the output device, 100 reads per voice on an M5 Pro MacBook Pro, from `bench latency`. Reading the selection adds 1–45 ms before that in most apps, and up to about 65 ms where the clipboard fallback is used ([capture results](bench/results/capture-macos.md)). The app shows your own end-to-end times, shortcut press included, in **Settings > Speed & privacy**.
+Time from the selected text reaching the reader to the first sound reaching the output device, 100 reads per voice on an M5 Pro MacBook Pro, from `bench latency`. Reading the selection adds 1–45 ms before that in most apps, and up to about 70 ms where the clipboard fallback is used ([capture results](bench/results/capture-macos.md)). The app shows your own end-to-end times, shortcut press included, in **Settings > Speed & privacy**.
 
 | Voices | First word, median | First word, 95th percentile | Under 150 ms |
 |---|---|---|---|
