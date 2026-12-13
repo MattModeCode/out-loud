@@ -45,7 +45,7 @@
     {#if searching}
       <div class="search">
         <Search size={18} />
-        <input type="search" aria-label="Search voices" placeholder="Search voices" bind:this={searchField} bind:value={query}
+        <input type="search" aria-label="Search voices" placeholder="Search voices" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" bind:this={searchField} bind:value={query}
           onkeydown={e => { if (e.key === "Escape") { e.preventDefault(); toggleSearch(); } }} />
       </div>
       <button class="icon" aria-label="Close search" onclick={toggleSearch}><X size={19} /></button>
