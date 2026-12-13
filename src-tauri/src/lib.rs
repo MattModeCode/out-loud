@@ -170,7 +170,7 @@ fn on_hotkey(app: &AppHandle, pressed: Instant) {
         let selection = capture::selection();
         let capture_ms = t.elapsed().as_secs_f32() * 1000.0;
         if cfg!(debug_assertions) {
-            eprintln!("[capture] {:?} in {capture_ms:.1} ms", selection.as_ref().map(|(t, m)| (m, t.chars().count())));
+            eprintln!("[capture] {:?} in {capture_ms:.1} ms", selection.as_ref().map(|(t, m)| (m, t.chars().count(), t.chars().take(90).collect::<String>())));
         }
         let st = state(&app);
         match selection {

@@ -24,10 +24,13 @@ const KEY_C: u16 = 8;
 const COPY_TIMEOUT: Duration = Duration::from_millis(250);
 /// Per-call cap for Accessibility queries, so a hung app cannot stall reading.
 const AX_TIMEOUT_SECS: f32 = 0.25;
+/// Chromium and Electron build their tree on request; this is how long we wait for it.
+const AX_TREE_WAIT: Duration = Duration::from_millis(150);
 
 #[link(name = "ApplicationServices", kind = "framework")]
 unsafe extern "C" {
     fn AXUIElementCreateSystemWide() -> AXUIElementRef;
+    fn AXUIElementCreateApplication(pid: i32) -> AXUIElementRef;
     fn AXUIElementCopyAttributeValue(el: AXUIElementRef, attr: CFStringRef, value: *mut CFTypeRef) -> i32;
     fn AXUIElementSetAttributeValue(el: AXUIElementRef, attr: CFStringRef, value: CFTypeRef) -> i32;
     fn AXUIElementSetMessagingTimeout(el: AXUIElementRef, secs: f32) -> i32;
@@ -79,22 +82,45 @@ fn as_string(v: &Owned) -> Option<String> {
     }
 }
 
-/// Selected text of the focused element, through the Accessibility API.
-pub fn selected_text_ax() -> Option<String> {
+/// The app the user is working in. Chromium and Electron apps often do not
+/// answer the system-wide query, so fall back to the frontmost process.
+fn focused_app() -> Option<Owned> {
     let system = Owned(unsafe { AXUIElementCreateSystemWide() });
     unsafe { AXUIElementSetMessagingTimeout(system.0, AX_TIMEOUT_SECS) };
-    let Some(app) = attr(system.0, "AXFocusedApplication") else {
-        trace("ax: no focused application");
-        return None;
-    };
-    // Chromium and Electron build their accessibility tree only when asked.
+    if let Some(app) = attr(system.0, "AXFocusedApplication") {
+        return Some(app);
+    }
+    let pid = objc2_app_kit::NSWorkspace::sharedWorkspace().frontmostApplication()?.processIdentifier();
+    let app = Owned(unsafe { AXUIElementCreateApplication(pid) });
+    unsafe { AXUIElementSetMessagingTimeout(app.0, AX_TIMEOUT_SECS) };
+    Some(app)
+}
+
+fn enable_tree(app: &Owned) {
     for flag in ["AXManualAccessibility", "AXEnhancedUserInterface"] {
         let key = CFString::new(flag);
         unsafe { AXUIElementSetAttributeValue(app.0, key.as_concrete_TypeRef(), CFBoolean::true_value().as_CFTypeRef()) };
     }
-    let Some(focused) = attr(app.0, "AXFocusedUIElement") else {
-        trace("ax: no focused element");
+}
+
+/// Selected text of the focused element, through the Accessibility API.
+pub fn selected_text_ax() -> Option<String> {
+    let Some(app) = focused_app() else {
+        trace("ax: no frontmost application");
         return None;
+    };
+    enable_tree(&app);
+    // the first query after enabling the tree can come back empty while it builds
+    let deadline = Instant::now() + AX_TREE_WAIT;
+    let focused = loop {
+        if let Some(f) = attr(app.0, "AXFocusedUIElement") {
+            break f;
+        }
+        if Instant::now() > deadline {
+            trace("ax: no focused element");
+            return None;
+        }
+        std::thread::sleep(Duration::from_millis(15));
     };
     let Some(text) = attr(focused.0, "AXSelectedText").and_then(|v| as_string(&v)) else {
         trace("ax: focused element has no selected text");
