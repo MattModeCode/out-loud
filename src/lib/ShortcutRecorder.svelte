@@ -15,6 +15,10 @@
 
   function onkey(e: KeyboardEvent) {
     if (!recording) return;
+    if (e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      recording = false;
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     if (e.key === "Escape" && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
@@ -42,15 +46,19 @@
   }
 </script>
 
-<svelte:window onkeydown={onkey} />
-
 <div class="row">
   <div class="caps" aria-live="polite">
     {#each recording ? (preview.length ? preview : ["…"]) : keycaps(hotkey, platform) as k, i (i)}
       <kbd class:ghost={recording}>{k}</kbd>
     {/each}
   </div>
-  <button class="btn" class:rec={recording} onclick={() => { error = null; recording = !recording; }}>
+  <button class="btn" class:rec={recording} onkeydown={onkey} onblur={() => recording = false}
+    onclick={e => {
+      error = null;
+      preview = [];
+      recording = !recording;
+      if (recording) e.currentTarget.focus();
+    }}>
     {recording ? "Press keys… (Esc cancels)" : "Change"}
   </button>
 </div>
@@ -64,6 +72,7 @@
     flex-wrap: wrap;
   }
   .caps {
+    flex-wrap: wrap;
     display: flex;
     gap: 6px;
   }
@@ -74,8 +83,8 @@
     text-align: center;
     padding: 7px 10px;
     border-radius: 9px;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
+    background: var(--raised);
+    border: 1px solid var(--line);
     border-bottom-width: 3px;
   }
   kbd.ghost {
@@ -83,22 +92,22 @@
     border-style: dashed;
   }
   .btn {
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--line);
     background: transparent;
     padding: 7px 14px;
     border-radius: 999px;
     font-size: 12.5px;
   }
   .btn.rec {
-    border-color: var(--a1);
-    color: var(--a1);
+    border-color: var(--accent);
+    color: var(--accent);
     animation: pulse 1.2s ease-in-out infinite;
   }
   @keyframes pulse {
-    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--a1) 18%, transparent); }
+    50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 18%, transparent); }
   }
   .err {
-    color: var(--a1);
+    color: var(--accent);
     font-size: 12.5px;
     margin: 8px 0 0;
   }

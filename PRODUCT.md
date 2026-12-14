@@ -36,7 +36,7 @@ Fully local neural voices with streaming playback, so speech starts before the p
 
 ## Brand Commitments
 
-- Name is "Out loud", sentence case. Logo: text cursor with sound arcs (`assets/logo.svg`).
+- Name is "Out loud", sentence case. Logo: a filled speech bubble with a waveform (`assets/logo.svg`).
 - Canadian spelling, sentence case, no emoji, no hype words.
 
 ## Evidence on Hand

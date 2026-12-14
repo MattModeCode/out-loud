@@ -409,6 +409,9 @@ pub fn run() {
         // a menu bar app keeps running with no windows open
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
         RunEvent::Exit => app.state::<AppState>().reader.shutdown(EXIT_RENDER_WAIT),
+        // opening the app again from the Dock, Finder or Spotlight while it runs in the menu bar
+        #[cfg(target_os = "macos")]
+        RunEvent::Reopen { .. } => show_main(app),
         _ => {}
     });
 }

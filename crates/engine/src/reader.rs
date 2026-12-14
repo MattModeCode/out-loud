@@ -277,9 +277,11 @@ impl Worker {
 /// rodio's default asks for 2048 frames, which AirPods and other Bluetooth
 /// outputs refuse, so fall back to whatever the device supports.
 fn open_device() -> Result<MixerDeviceSink, rodio::DeviceSinkError> {
-    let builder = || match named_output_device() {
-        Some(d) => DeviceSinkBuilder::from_device(d),
-        None => DeviceSinkBuilder::from_default_device(),
+    let builder = || match std::env::var("OUTLOUD_OUTPUT_DEVICE") {
+        // a named device never falls back to the default, so a test or bench run
+        // cannot end up on speakers it was told to avoid
+        Ok(want) => DeviceSinkBuilder::from_device(named_output_device(&want).ok_or(rodio::DeviceSinkError::NoDevice)?),
+        Err(_) => DeviceSinkBuilder::from_default_device(),
     };
     builder()?
         .with_buffer_size(rodio::cpal::BufferSize::Fixed(OUTPUT_BUFFER_FRAMES))
@@ -289,13 +291,12 @@ fn open_device() -> Result<MixerDeviceSink, rodio::DeviceSinkError> {
 
 /// `OUTLOUD_OUTPUT_DEVICE=<name>` routes output to a named device (benchmarks
 /// use a virtual device so nobody hears hundreds of test phrases).
-fn named_output_device() -> Option<rodio::cpal::Device> {
+fn named_output_device(want: &str) -> Option<rodio::cpal::Device> {
     use rodio::cpal::traits::{DeviceTrait, HostTrait};
-    let want = std::env::var("OUTLOUD_OUTPUT_DEVICE").ok()?;
     rodio::cpal::default_host()
         .output_devices()
         .ok()?
-        .find(|d| d.description().is_ok_and(|n| n.to_string().contains(&want)))
+        .find(|d| d.description().is_ok_and(|n| n.to_string().contains(want)))
 }
 
 fn ms(d: Duration) -> f32 {
