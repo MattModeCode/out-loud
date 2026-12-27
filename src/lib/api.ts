@@ -1,12 +1,9 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
-export type Model = "kokoro" | "supertonic";
 export interface Voice {
   id: string;
   name: string;
-  model: Model;
-  sid: number;
   accent: string;
   gender: string;
   lang: string;
@@ -48,7 +45,6 @@ export const api = {
   state: () => invoke<UiState>("get_state"),
   update: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
   speak: (text: string) => invoke<number>("speak", { text }),
-  preview: (voiceId: string) => invoke<number>("preview_voice", { voiceId }),
   stop: () => invoke<void>("stop"),
   togglePause: () => invoke<void>("toggle_pause"),
   requestAccess: () => invoke<boolean>("request_accessibility"),

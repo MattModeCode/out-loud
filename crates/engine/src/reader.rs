@@ -1,7 +1,7 @@
-//! The reader: one thread that owns the models, renders chunks ahead of
+//! The reader: one thread that owns the model, renders chunks ahead of
 //! playback and feeds them to the audio device.
 
-use crate::{chunk, stream::{Control, Utterance}, tts::{Audio, Synth}, voices::{self, Model}};
+use crate::{chunk, stream::{Control, Utterance}, tts::{Audio, Synth}, voices};
 use rodio::{DeviceSinkBuilder, MixerDeviceSink};
 use serde::Serialize;
 use std::{
@@ -55,10 +55,7 @@ pub struct SpeakRequest {
     pub capture_ms: f32,
 }
 
-enum Command {
-    Speak(SpeakRequest, u64),
-    Warm(Model),
-}
+type Command = (SpeakRequest, u64);
 
 #[derive(Clone)]
 pub struct Reader {
@@ -82,13 +79,8 @@ impl Reader {
     pub fn speak(&self, req: SpeakRequest) -> u64 {
         self.cut();
         let generation = self.current();
-        let _ = self.tx.send(Command::Speak(req, generation));
+        let _ = self.tx.send((req, generation));
         generation
-    }
-
-    /// Preloads and warms a model in the background.
-    pub fn warm(&self, model: Model) {
-        let _ = self.tx.send(Command::Warm(model));
     }
 
     /// Stops immediately. Safe from any thread.
@@ -149,20 +141,14 @@ struct Worker {
 
 impl Worker {
     fn run(mut self, rx: mpsc::Receiver<Command>) {
-        let default = voices::find(voices::DEFAULT_VOICE).expect("default voice");
         // compiles the spoken-form regexes now rather than on the first hotkey press
         crate::chunk::chunks("v1 = 1.53 m/s at 3:45 pm on 2026-12-13, $5.20.");
-        if let Err(e) = self.synth.warm(default.model) {
+        if let Err(e) = self.synth.warm() {
             (self.r.emit)(Event::Error { message: e });
         }
         loop {
             match rx.recv_timeout(Duration::from_secs(5)) {
-                Ok(Command::Warm(m)) => {
-                    if let Err(e) = self.synth.warm(m) {
-                        (self.r.emit)(Event::Error { message: e });
-                    }
-                }
-                Ok(Command::Speak(req, generation)) => {
+                Ok((req, generation)) => {
                     if generation == self.r.current() {
                         self.r.rendering.store(true, Ordering::SeqCst);
                         let result = self.speak(req, generation);
@@ -195,7 +181,7 @@ impl Worker {
     }
 
     fn speak(&mut self, req: SpeakRequest, generation: u64) -> Result<(), String> {
-        let voice = voices::find(&req.voice_id).or_else(|| voices::find(voices::DEFAULT_VOICE)).expect("default voice");
+        let voice = voices::find(&req.voice_id).unwrap_or(&voices::HEART);
         let chunks = chunk::chunks(&req.text);
         if chunks.is_empty() {
             return Ok(());
@@ -220,7 +206,7 @@ impl Worker {
                 return Ok(());
             }
             let t_synth = Instant::now();
-            let audio = self.synth.speak(voice, text, req.speed, index == 0)?;
+            let audio = self.synth.speak(voice, text, req.speed)?;
             let synth_ms = ms(t_synth.elapsed());
             let tail = if index == 0 && first_sentence_is_split { TAIL_KEEP_MS_MID } else { TAIL_KEEP_MS_SENTENCE };
             let audio = trim(audio, LEAD_KEEP_MS, tail);

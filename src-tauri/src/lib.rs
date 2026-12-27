@@ -221,9 +221,6 @@ fn update_settings(app: AppHandle, settings: Settings) -> Result<Settings, Strin
             return Err(e);
         }
     }
-    if let Some(v) = voices::find(&next.voice) {
-        st.reader.warm(v.model);
-    }
     next.save(&st.settings_path).map_err(|e| format!("Could not save settings: {e}"))?;
     *st.settings.lock().unwrap() = next.clone();
     let _ = app.emit("settings", &next);
@@ -238,15 +235,6 @@ fn speak(app: AppHandle, text: String) -> u64 {
         (s.voice.clone(), s.speed)
     };
     st.reader.speak(SpeakRequest { text, voice_id, speed, trigger: Instant::now(), capture_ms: 0.0 })
-}
-
-#[tauri::command]
-fn preview_voice(app: AppHandle, voice_id: String) -> Result<u64, String> {
-    let v = voices::find(&voice_id).ok_or("Unknown voice")?;
-    let st = state(&app);
-    let speed = st.settings.lock().unwrap().speed;
-    let text = format!("Hi, I'm {}. Highlight any text and I'll read it out loud.", v.name);
-    Ok(st.reader.speak(SpeakRequest { text, voice_id, speed, trigger: Instant::now(), capture_ms: 0.0 }))
 }
 
 #[tauri::command]
@@ -375,9 +363,6 @@ pub fn run() {
             let settings = Settings::load(&settings_path);
             let handle = app.handle().clone();
             let reader = Reader::spawn(models_dir(&handle), std::sync::Arc::new(move |e| on_reader_event(&handle, e)));
-            if let Some(v) = voices::find(&settings.voice) {
-                reader.warm(v.model);
-            }
             let hotkey = settings.hotkey.clone();
             let first_run = !settings.onboarded;
             app.manage(AppState { reader, settings: Mutex::new(settings), settings_path, timings_path: data_dir.join("timings.jsonl") });
@@ -400,7 +385,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            get_state, update_settings, speak, preview_voice, stop, toggle_pause,
+            get_state, update_settings, speak, stop, toggle_pause,
             request_accessibility, open_accessibility_settings, recent_timings, report_frames
         ])
         .build(tauri::generate_context!())

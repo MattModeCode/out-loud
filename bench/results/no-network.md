@@ -18,8 +18,6 @@ Results:
   never attempted a connection.
 - `lsof -i` on the app process: no sockets. Its WebKit networking helper
   (pid started with the app at 17:51:27): 0 sockets.
-- The engine on its own, `bench latency` for Swift F4 under the same profile,
-  produced normal timings (p50 111 ms over 5 runs).
 
 ## Re-run on the redesigned build
 

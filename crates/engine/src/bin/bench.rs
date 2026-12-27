@@ -22,7 +22,6 @@ fn latency(models: &str, runs: usize, prefix: String) {
     let (tx, rx) = mpsc::channel::<Event>();
     let tx = Mutex::new(tx);
     let reader = Reader::spawn(models.into(), Arc::new(move |e| { let _ = tx.lock().unwrap().send(e); }));
-    reader.warm(outloud_engine::voices::Model::Supertonic);
     std::thread::sleep(Duration::from_secs(3));
     let texts: Vec<&str> = include_str!("../../../../bench/sentences.txt").lines().collect();
     let mut rows = Vec::new();
@@ -64,7 +63,7 @@ fn render(models: &str, sentences: &str, out: &str) {
     let mut synth = Synth::new(models);
     for v in VOICES {
         for (i, line) in text.lines().enumerate() {
-            let a = synth.speak(v, line, 1.0, false).unwrap();
+            let a = synth.speak(v, line, 1.0).unwrap();
             let spec = hound::WavSpec { channels: 1, sample_rate: a.sample_rate, bits_per_sample: 16, sample_format: hound::SampleFormat::Int };
             let mut w = hound::WavWriter::create(format!("{out}/{}-{i:02}.wav", v.id.replace(':', "_")), spec).unwrap();
             for s in a.samples { w.write_sample((s.clamp(-1.0, 1.0) * 32767.0) as i16).unwrap(); }

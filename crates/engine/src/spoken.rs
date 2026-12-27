@@ -294,7 +294,7 @@ fn symbols(text: &str) -> String {
 
 /// Rewrites `text` the way it should be spoken.
 pub fn spoken(text: &str) -> String {
-    let s = symbols(text);
+    let s = symbols(&crate::latex::expand(text));
     let s = URL.replace_all(&s, |c: &Captures| {
         let host = c.get(1).or(c.get(3)).map_or("", |m| m.as_str());
         let path = c.get(2).or(c.get(4)).map_or("", |m| m.as_str()).trim_end_matches('/');
@@ -448,6 +448,28 @@ mod tests {
         check("6.02 × 10^23", "six point zero two times ten to the twenty three");
         check("1.6e-19", "one point six times ten to the minus nineteen");
         check("Δx/Δt", "delta x over delta t");
+    }
+
+    #[test]
+    fn latex_math() {
+        check(r"$\sum^n_{i=1} i$", "the sum from i equals one to n of i");
+        check(r"$\text{Energy} E=mc^2$", "Energy E equals m c squared");
+        check("Use $x^2$ here.", "Use x squared here.");
+        check(r"\(\frac{a}{b}\)", "a over b");
+        check(r"\[\sqrt{x+1}\]", "square root of x plus one");
+        check(r"$$\alpha_1 \leq \pi$$", "alpha sub one is less than or equal to pi");
+        check(r"\frac{1}{2}", "one over two");
+        check(r"$ \frac12 + \sqrt[3]{ 8 } $", "one over two plus cube root of eight");
+        check(r"\begin{equation}\sum_{i=1}^{n} i\end{equation}", "the sum from i equals one to n of i");
+        check(r"Pay $5 for $2x+1$.", "Pay five dollars for two x plus one.");
+        check(r"$\frac{\sqrt{x}}{y^{3}}$", "square root of x over y cubed");
+    }
+
+    #[test]
+    fn latex_keeps_prices_and_paths() {
+        check("Pay $5 or $10.", "Pay five dollars or ten dollars.");
+        let path = r"C:\Users\Alex\notes";
+        check(path, path);
     }
 
     #[test]

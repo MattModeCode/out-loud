@@ -46,13 +46,13 @@ jobs:
           check piper-phonemize-sys piper-phonemize-prebuilt piper_phonemize_core
           check sherpa-onnx-sys sherpa-onnx-prebuilt sherpa-onnx-c-api
 
-      - name: Cache voice models
+      - name: Cache voice model
         uses: actions/cache@v4
         with:
           path: models
-          key: models-${{ hashFiles('scripts/fetch-models.sh') }}
+          key: models-${{ hashFiles('scripts/fetch-models.sh', 'scripts/trim-voices.mjs') }}
 
-      - name: Fetch voice models
+      - name: Fetch voice model
         run: bash scripts/fetch-models.sh
 
       - name: Install
@@ -64,13 +64,13 @@ jobs:
       - name: Engine and app tests
         run: cargo test --workspace --release
 
-      - name: Smoke test, every voice speaks
+      - name: Smoke test, Heart speaks
         run: |
           echo "The velocity was 1.53 m/s at 3:45 pm." > smoke.txt
           cargo run --release -p outloud-engine --bin bench -- render models smoke.txt smoke-out
           count=$(ls smoke-out/*.wav | wc -l)
           echo "rendered $count files"
-          test "$count" -ge 25
+          test "$count" -ge 1
 
       - name: Build the app
         run: npx tauri build --bundles ${{ matrix.os == 'windows-latest' && 'nsis' || 'app' }}
