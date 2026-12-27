@@ -14,22 +14,22 @@ People who read a lot on screen and want to hear it: students working through co
 
 ## Product Purpose
 
-Highlight text anywhere, press one shortcut, and hear it read in a natural voice right away. Success is that it feels instant (first word under 150 ms for the default voice), never leaves the machine, and reads technical text the way a person would ("1.53 m/s" as "metres per second").
+Highlight text anywhere, press one shortcut, and hear it read in a natural voice right away. Success is that it feels instant (first word in about a fifth of a second), never leaves the machine, and reads technical text the way a person would ("1.53 m/s" as "metres per second").
 
 ## Positioning
 
-Fully local neural voices with streaming playback, so speech starts before the passage has finished rendering, plus a context-aware reading layer for units, maths, dates and money. No account, no cloud, no network after install.
+A fully local neural voice with streaming playback, so speech starts before the passage has finished rendering, plus a context-aware reading layer for units, maths, dates and money. No account, no cloud, no network after install.
 
 ## Operating Context
 
-- Lives in the menu bar (macOS) or tray (Windows); the main window is opened rarely, for setup and voice choice.
+- Lives in the menu bar (macOS) or tray (Windows); the main window is opened rarely, for setup.
 - The everyday surface is the floating player that appears over whatever app is in front while reading, and must never take focus.
 - Triggered by a global shortcut (default Command/Ctrl+Shift+Space) or the tray menu.
 
 ## Capabilities and Constraints
 
-- 25 voices across two engines: Studio (Kokoro, most natural, about 170 ms to first word) and Swift (Supertonic, about 120 ms). American and British accents, female and male.
-- Speed 0.5x to 2x, a live preview per voice, pause, stop, four themes.
+- One voice: Heart (Kokoro-82M, American female), about 185 ms to first word.
+- Speed 0.5x to 2x, pause, stop, four themes.
 - Text capture through accessibility APIs; clipboard fallback restores the clipboard exactly.
 - macOS needs Accessibility permission; the UI must guide that.
 - Undecided: whether the app ships signed. Treat the build as unsigned.

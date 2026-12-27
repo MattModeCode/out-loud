@@ -86,7 +86,7 @@
         <hr />
         <h3><Shield size={20} />On this device</h3>
         <p>Out loud reads text locally and never saves it. Only your settings and playback timings are stored. No account or internet connection is needed.</p>
-        <p>Version {ui.version} · Kokoro-82M and Supertonic 3 · GPL-3.0</p>
+        <p>Version {ui.version} · Kokoro-82M · GPL-3.0</p>
       {/if}
     </section>
   {/key}

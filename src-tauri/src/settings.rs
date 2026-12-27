@@ -76,6 +76,9 @@ mod tests {
     fn sanitize_repairs_bad_values() {
         let s = Settings { voice: "nope".into(), speed: f32::NAN, theme: "neon".into(), hotkey: " ".into(), ..Default::default() }.sanitized();
         assert_eq!(s, Settings::default());
+        // a voice removed in an update falls back to Heart
+        let old = Settings { voice: "supertonic:f4".into(), ..Default::default() }.sanitized();
+        assert_eq!(old.voice, "kokoro:af_heart");
         assert_eq!(Settings { speed: 9.0, ..Default::default() }.sanitized().speed, 2.0);
     }
 

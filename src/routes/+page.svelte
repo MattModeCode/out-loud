@@ -14,7 +14,6 @@
   import { api, keycaps, onReader, onSettings, type Settings, type Timing, type UiState } from "$lib/api";
   import { Playhead } from "$lib/playhead";
   import Orb from "$lib/Orb.svelte";
-  import VoiceGrid from "$lib/VoiceGrid.svelte";
   import Preferences from "$lib/Preferences.svelte";
   import Waveform from "$lib/Waveform.svelte";
 
@@ -29,8 +28,6 @@
   let transport = $state<HTMLButtonElement>();
   let stopButton = $state<HTMLButtonElement>();
   let paused = $state(false);
-  let playingVoice = $state("");
-  let previewing = $state<string | null>(null);
   let timings = $state<Timing[]>([]);
   let toast = $state("");
   let error = $state("");
@@ -38,7 +35,7 @@
   const words = $derived(text.trim() ? text.trim().split(/\s+/).length : 0);
   const action = $derived(text ? "Clear text" : cleared ? "Undo clear" : "Restore sample");
   const settings = $derived(ui?.settings);
-  const voice = $derived(ui?.voices.find(v => v.id === (speaking ? playingVoice : settings?.voice)));
+  const voice = $derived(ui?.voices.find(v => v.id === settings?.voice));
   const needsAccess = $derived(ui?.platform === "macos" && !ui.trusted);
 
   function flash(message: string) {
@@ -83,23 +80,13 @@
       }
       unlisten.push(
         onReader(e => {
-          if (e.kind === "error") {
-            flash(e.message);
-            // A warm-up can fail without interrupting another voice.
-            if (!speaking) previewing = null;
-            return;
-          }
+          if (e.kind === "error") return flash(e.message);
           if (e.kind !== "started" && e.generation !== playhead.generation) return;
           playhead.apply(e);
           // Before the first buffer the engine can cancel without a finished event.
           if (e.kind === "finished" && document.activeElement === stopButton) transport?.focus();
           speaking = playhead.active && playhead.chunkIndex >= 0;
           paused = playhead.paused;
-          if (e.kind === "started") {
-            playingVoice = e.voiceId;
-            if (previewing !== e.voiceId) previewing = null;
-          }
-          if (e.kind === "finished") previewing = null;
           if (e.kind === "timing") refreshTimings().catch(e => flash(String(e)));
         }),
         onSettings(s => { if (ui) ui.settings = s; }),
@@ -118,19 +105,8 @@
     if (settings) document.documentElement.dataset.theme = settings.theme;
   });
 
-  async function preview(id: string) {
-    if (previewing === id) {
-      previewing = null;
-      return api.stop().catch(e => flash(String(e)));
-    }
-    previewing = id;
-    try { await api.preview(id); }
-    catch (e) { previewing = null; flash(String(e)); }
-  }
-
   async function toggleReading() {
     if (speaking) return api.togglePause();
-    previewing = null;
     try { await api.speak(text); }
     catch (e) { flash(String(e)); }
   }
@@ -155,7 +131,7 @@
     </div>
     {#if ui}
       <span class="status" role="status" class:live={speaking && !paused} class:blocked={needsAccess && !speaking}>
-        <i></i>{speaking ? (paused ? "Paused" : previewing ? "Previewing" : "Reading") : needsAccess ? "Needs access" : "Ready"}
+        <i></i>{speaking ? (paused ? "Paused" : "Reading") : needsAccess ? "Needs access" : "Ready"}
       </span>
       <button class="icon" aria-label="Change appearance" title="Appearance" onclick={() => preferences?.open("Appearance")}><Palette size={21} /></button>
       <button class="icon" aria-label="Settings" title="Settings" onclick={() => preferences?.open()}><SettingsIcon size={21} /></button>
@@ -201,7 +177,7 @@
               <Orb id={voice.id} />
               <div>
                 <strong>{voice.name}</strong>
-                <p>{speaking ? paused ? "Paused" : previewing ? "Previewing" : "Reading" : voice.accent + " · " + voice.gender}</p>
+                <p>{speaking ? paused ? "Paused" : "Reading" : voice.accent + " · " + voice.gender}</p>
               </div>
             </div>
           {/if}
@@ -224,11 +200,10 @@
           </button>
         </div>
       </section>
-      <VoiceGrid voices={ui.voices} selected={settings.voice} playing={previewing} onselect={id => save({ voice: id })} onpreview={preview} />
     </main>
     <Preferences {ui} {timings} {save} bind:this={preferences} />
   {:else}
-    <p class="loading" role="status">{error || "Loading voices…"}</p>
+    <p class="loading" role="status">{error || "Loading…"}</p>
   {/if}
   {#if toast}<div class="toast" role="status">{toast}</div>{/if}
 </div>
@@ -264,12 +239,11 @@
     display: grid;
     flex: 1;
     min-height: 0;
-    grid-template-columns: minmax(0, 1.35fr) minmax(350px, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: clamp(178px, 28vh, 304px) minmax(325px, 1fr);
     gap: var(--gap);
   }
   .scene {
-    grid-column: 1/-1;
     border-radius: 20px;
     position: relative;
     isolation: isolate;
@@ -374,7 +348,7 @@
   @media (min-width: 761px) and (max-height: 590px) { .shell { height: 610px; } }
   @media (max-width: 760px) {
     .shell { --gutter: 15px; height: auto; max-width: 620px; }
-    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 390px 460px; }
+    main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 390px; }
     .scene { min-height: 185px; padding: 20px; }
     .art { background-position: 66% 55%; mask-image: none; -webkit-mask-image: none; }
     .scene::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #041321ec, #041321aa 50%, #04132144 69%, transparent); z-index: -1; }
